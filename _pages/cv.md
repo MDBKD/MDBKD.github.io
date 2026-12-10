@@ -28,8 +28,7 @@ Research interests
 
 Supervision
 ======
-* Co-supervising two Ph.D. students at Cadi Ayyad University (since 2025)
-* Supervised one master's student at Cadi Ayyad University
+* Supervised two students in the IFJ PAN summer school, Institute of Nuclear Physics PAN, Kraków
 
 Service
 ======
