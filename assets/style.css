@@ -139,6 +139,12 @@ h3{font:600 1.35rem/1.25 var(--serif);color:var(--ink);margin:0 0 10px;letter-sp
 .facts ul{margin:0 0 26px;padding-left:1.1em}
 .facts li{margin-bottom:4px}
 
+.sup{background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--met);border-radius:12px;padding:16px 18px;margin:0 0 26px}
+.sup p{margin:0 0 6px;font-size:.93rem}
+.sup p:last-child{margin:0}
+.sup .sup-h{font-weight:600;color:var(--ink)}
+.sup .sup-m{font-size:.82rem;color:var(--muted)}
+
 /* contact */
 .contact{background:var(--surface);border:1px solid var(--rule);border-radius:18px;padding:44px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
 .contact p{margin:0;font:400 1.25rem/1.5 var(--serif);color:var(--ink)}
