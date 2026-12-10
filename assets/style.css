@@ -96,6 +96,9 @@ section.block{padding:72px 0;border-top:1px solid var(--rule)}
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:36px}
 h2{font:600 clamp(1.7rem,2.6vw,2.2rem)/1.15 var(--serif);letter-spacing:-.015em;color:var(--ink);margin:0}
 .head p{margin:0;color:var(--muted);max-width:34em;font-size:.95rem}
+.head.stack{flex-direction:column;align-items:flex-start;gap:10px}
+.head.stack p{font-size:1.02rem}
+.sup-wrap{margin-top:30px}
 .head a.more{white-space:nowrap;font-weight:600;font-size:.92rem;text-decoration:none}
 h3{font:600 1.35rem/1.25 var(--serif);color:var(--ink);margin:0 0 10px;letter-spacing:-.01em}
 
