@@ -13,96 +13,104 @@
   /* ---------------- event display (hero) ---------------- */
   var host = document.getElementById("event");
   if (host) {
-    var NS = "http://www.w3.org/2000/svg", C = 260, R_IN = 168, R_OUT = 232, N = 72;
-    var col = { jet: "#e5652d", photon: "#159f72", muon: "#2a78d6", met: "#6250d6" };
+    var NS = "http://www.w3.org/2000/svg", C = 260, R_IN = 168, R_OUT = 232, N = 72, TAU = Math.PI * 2, step = TAU / N;
+    var col = { jet: "#ff7a3d", photon: "#2fd39b", muon: "#5aa2ff", met: "#a08cff", soft: "rgba(190,205,230,.45)" };
     var svg = document.createElementNS(NS, "svg");
     svg.setAttribute("viewBox", "0 0 520 520");
     svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", "Illustrative collision event: two jets, two photons, a muon and missing transverse energy");
+    svg.setAttribute("aria-label", "Illustrative collision event in a particle detector, transverse view: jets, photons, a muon and missing transverse energy");
     var el = function (n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
     var pt = function (r, phi) { return [C + r * Math.cos(phi), C - r * Math.sin(phi)]; };
-    var TAU = Math.PI * 2, step = TAU / N;
 
-    /* calorimeter cells */
+    /* soft glow for tracks */
+    var defs = el("defs", {});
+    var f = el("filter", { id: "glow", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
+    el("feGaussianBlur", { stdDeviation: "2.2", result: "b" }, f);
+    var m = el("feMerge", {}, f); el("feMergeNode", { "in": "b" }, m); el("feMergeNode", { "in": "SourceGraphic" }, m);
+
+    /* static detector */
     var cells = [];
     for (var i = 0; i < N; i++) {
       var a0 = i * step + 0.004, a1 = (i + 1) * step - 0.004;
       var p0 = pt(R_IN, a0), p1 = pt(R_OUT, a0), p2 = pt(R_OUT, a1), p3 = pt(R_IN, a1);
       cells.push(el("path", { "class": "cal", d: "M" + p0 + " L" + p1 + " A" + R_OUT + " " + R_OUT + " 0 0 0 " + p2 + " L" + p3 + " A" + R_IN + " " + R_IN + " 0 0 1 " + p0 + "Z" }));
     }
-    /* tracker layers */
     [34, 64, 96, 128, 156].forEach(function (r) { el("circle", { "class": "ring", cx: C, cy: C, r: r }); });
     el("circle", { "class": "pipe", cx: C, cy: C, r: 14 });
-
-    /* deterministic pseudo-random */
-    var s = 7; var rnd = function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-
-    var tracks = [];
-    /* a charged track: helix in the transverse plane, drawn as a circular arc from the vertex */
-    function arcTrack(phi, curv, len, color, cls) {
-      var pts = [], x = C, y = C, a = phi, ds = 3;
-      for (var t = 0; t < len; t += ds) { x += ds * Math.cos(a); y -= ds * Math.sin(a); a += curv * ds; pts.push(x.toFixed(1) + "," + y.toFixed(1)); }
-      var e = el("polyline", { "class": "trk " + (cls || ""), points: C + "," + C + " " + pts.join(" "), stroke: color });
-      tracks.push(e); return e;
-    }
-    function hit(phi, color, spread, strength) {
-      var k0 = Math.round(((phi % TAU) + TAU) % TAU / step - 0.5);
-      for (var d = -spread; d <= spread; d++) {
-        var c = cells[(k0 + d + N) % N];
-        var w = strength * (1 - Math.abs(d) / (spread + 1));
-        c.dataset.color = color; c.dataset.w = w.toFixed(2);
-      }
-    }
-    function mix(hex, w) { /* blend colour toward the cell grey */
-      var h = parseInt(hex.slice(1), 16), r = h >> 16, g = (h >> 8) & 255, b = h & 255;
-      var br = 238, bg = 241, bb = 245;
-      return "rgb(" + Math.round(br + (r - br) * w) + "," + Math.round(bg + (g - bg) * w) + "," + Math.round(bb + (b - bb) * w) + ")";
-    }
-
-    /* two jets: sprays of curved tracks */
-    [[0.42, 1], [3.55, 0.85]].forEach(function (j) {
-      for (var n = 0; n < 7; n++) arcTrack(j[0] + (rnd() - 0.5) * 0.42, (rnd() - 0.5) * 0.006, R_IN - 4, col.jet);
-      hit(j[0], col.jet, 3, j[1]);
-    });
-    /* two photons: no track, straight dashed lines to the calorimeter */
-    [[1.78, 0.9], [5.05, 0.8]].forEach(function (g) {
-      var p = pt(R_IN, g[0]);
-      tracks.push(el("line", { "class": "trk", x1: C, y1: C, x2: p[0], y2: p[1], stroke: col.photon, "stroke-dasharray": "2 6" }));
-      hit(g[0], col.photon, 1, g[1]);
-    });
-    /* a muon: stiff track that leaves the detector */
-    arcTrack(4.3, 0.0011, 262, col.muon, "big");
-    /* soft underlying-event tracks */
-    for (var u = 0; u < 9; u++) arcTrack(rnd() * TAU, (rnd() - 0.5) * 0.03, 40 + rnd() * 70, "#a9b4c4");
-    /* missing transverse energy */
-    var m0 = pt(18, 1.15), m1 = pt(150, 1.15);
-    var met = el("line", { "class": "trk big met", x1: m0[0], y1: m0[1], x2: m1[0], y2: m1[1], stroke: col.met });
-    var ah = pt(150, 1.15), al = pt(136, 1.15 + 0.07), ar = pt(136, 1.15 - 0.07);
-    var head = el("path", { d: "M" + ah + " L" + al + " L" + ar + "Z", fill: col.met });
-    tracks.push(met);
+    var layer = el("g", { filter: "url(#glow)" });
     el("circle", { "class": "vtx", cx: C, cy: C, r: 3.2 });
-
     host.insertBefore(svg, host.firstChild);
 
-    var lightCells = function () {
-      cells.forEach(function (c) { if (c.dataset.color) { c.classList.add("hit"); c.style.fill = mix(c.dataset.color, 0.25 + 0.75 * c.dataset.w); } });
-      head.style.opacity = 1;
-    };
-    if (reduce) { lightCells(); }
-    else {
+    var seed = 7;
+    var rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    var hexA = function (hex, a) { var h = parseInt(hex.slice(1), 16); return "rgba(" + (h >> 16) + "," + ((h >> 8) & 255) + "," + (h & 255) + "," + a.toFixed(2) + ")"; };
+    var timers = [];
+
+    function draw(animate) {
+      timers.forEach(clearTimeout); timers = [];
+      while (layer.firstChild) layer.removeChild(layer.firstChild);
+      cells.forEach(function (c) { c.style.fill = ""; });
+      var tracks = [], deposits = [], px = 0, py = 0;
+      var add = function (phi, w) { px += w * Math.cos(phi); py += w * Math.sin(phi); };
+      var arc = function (phi, curv, len, color, cls) {
+        var pts = [], x = C, y = C, a = phi;
+        for (var t = 0; t < len; t += 3) { x += 3 * Math.cos(a); y -= 3 * Math.sin(a); a += curv * 3; pts.push(x.toFixed(1) + "," + y.toFixed(1)); }
+        tracks.push(el("polyline", { "class": "trk " + (cls || ""), points: C + "," + C + " " + pts.join(" "), stroke: color }, layer));
+      };
+      var hit = function (phi, color, spread, w) {
+        var k0 = Math.floor((((phi % TAU) + TAU) % TAU) / step);
+        for (var d = -spread; d <= spread; d++) deposits.push([cells[(k0 + d + N) % N], color, w * (1 - Math.abs(d) / (spread + 1))]);
+      };
+
+      /* hard process: two (sometimes three) jets */
+      var j1 = rnd() * TAU, nj = rnd() < 0.35 ? 3 : 2;
+      var jets = [[j1, 0.8 + rnd() * 0.4], [j1 + Math.PI + (rnd() - 0.5) * 0.9, 0.6 + rnd() * 0.4]];
+      if (nj === 3) jets.push([j1 + Math.PI / 2 + (rnd() - 0.5), 0.35 + rnd() * 0.25]);
+      jets.forEach(function (j) {
+        var n = 4 + Math.round(j[1] * 5);
+        for (var k = 0; k < n; k++) arc(j[0] + (rnd() - 0.5) * 0.4, (rnd() - 0.5) * 0.007, R_IN - 4, col.jet);
+        hit(j[0], col.jet, 3, j[1]); add(j[0], j[1]);
+      });
+      /* photons: no track, energy in the calorimeter */
+      var ng = rnd() < 0.7 ? 2 : 1;
+      for (var g = 0; g < ng; g++) {
+        var gp = rnd() * TAU, gw = 0.45 + rnd() * 0.4, q = pt(R_IN, gp);
+        tracks.push(el("line", { "class": "trk", x1: C, y1: C, x2: q[0], y2: q[1], stroke: col.photon, "stroke-dasharray": "2 6" }, layer));
+        hit(gp, col.photon, 1, gw); add(gp, gw);
+      }
+      /* a muon crosses everything */
+      if (rnd() < 0.8) { var mp = rnd() * TAU; arc(mp, (rnd() - 0.5) * 0.0025, 268, col.muon, "big"); add(mp, 0.5); }
+      /* underlying event */
+      for (var u = 0; u < 10; u++) arc(rnd() * TAU, (rnd() - 0.5) * 0.035, 36 + rnd() * 80, col.soft);
+      /* missing transverse energy balances the visible momentum */
+      var mphi = Math.atan2(-py, -px), mag = Math.min(150, 60 + 70 * Math.hypot(px, py));
+      var m0 = pt(18, mphi), m1 = pt(mag, mphi), al = pt(mag - 13, mphi + 0.08), ar = pt(mag - 13, mphi - 0.08);
+      tracks.push(el("line", { "class": "trk big", x1: m0[0], y1: m0[1], x2: m1[0], y2: m1[1], stroke: col.met, "stroke-dasharray": "7 6" }, layer));
+      var head = el("path", { d: "M" + m1 + " L" + al + " L" + ar + "Z", fill: col.met }, layer);
+
+      var light = function () {
+        deposits.forEach(function (d) {
+          var cur = parseFloat(d[0].dataset.w || 0);
+          if (d[2] > cur) { d[0].dataset.w = d[2]; d[0].style.fill = hexA(d[1], 0.18 + 0.82 * d[2]); }
+        });
+        cells.forEach(function (c) { delete c.dataset.w; });
+        head.style.opacity = 1;
+      };
+      if (!animate || reduce) { light(); return; }
       head.style.opacity = 0; head.style.transition = "opacity .4s";
       tracks.forEach(function (t, i) {
-        var L = t.getTotalLength ? t.getTotalLength() : 300;
-        var dash = t.getAttribute("stroke-dasharray");
-        t.style.strokeDasharray = L; t.style.strokeDashoffset = L;
-        t.getBoundingClientRect();
-        var delay = 250 + (i % 12) * 55;
-        t.style.transition = "stroke-dashoffset 1.1s cubic-bezier(.3,.7,.2,1) " + delay + "ms";
+        var L = t.getTotalLength ? t.getTotalLength() : 300, dash = t.getAttribute("stroke-dasharray");
+        t.style.strokeDasharray = L; t.style.strokeDashoffset = L; t.getBoundingClientRect();
+        var delay = 150 + (i % 14) * 45;
+        t.style.transition = "stroke-dashoffset 1s cubic-bezier(.3,.7,.2,1) " + delay + "ms";
         requestAnimationFrame(function () { t.style.strokeDashoffset = 0; });
-        if (dash) setTimeout(function () { t.style.transition = "none"; t.style.strokeDasharray = dash; }, delay + 1150);
+        if (dash) timers.push(setTimeout(function () { t.style.transition = "none"; t.style.strokeDasharray = dash; }, delay + 1050));
       });
-      setTimeout(lightCells, 1050);
+      timers.push(setTimeout(light, 950));
     }
+    draw(true);
+    var btn = document.getElementById("replay");
+    if (btn) btn.addEventListener("click", function () { seed = 1 + Math.floor(Math.random() * 2147483000); draw(true); });
   }
 
   /* ---------------- publications page ---------------- */

@@ -20,7 +20,7 @@
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="./">Mohammed Boukidi</a>
+    <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/><path d="M16 16 L28 9" stroke="#ff7a3d" stroke-width="2.4" stroke-linecap="round"/><path d="M16 16 L6 24" stroke="#5aa2ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="2.4" fill="#fff"/></svg><span>Mohammed Boukidi</span></a>
     <nav aria-label="Main">
       <ul>
         <li><a href="#research">Research</a></li>
@@ -56,13 +56,16 @@
       </ul>
     </div>
     <figure class="event" id="event">
-      <ul class="legend" aria-hidden="true">
-        <li><i style="background:#e5652d"></i>Jets</li>
-        <li><i style="background:#159f72"></i>Photons</li>
-        <li><i style="background:#2a78d6"></i>Muon</li>
-        <li><i style="background:#6250d6"></i>Missing energy</li>
-      </ul>
-      <figcaption>Illustrative collision event, transverse view</figcaption>
+      <div class="evbar">
+        <ul class="legend" aria-hidden="true">
+          <li><i style="background:#ff7a3d"></i>Jets</li>
+          <li><i style="background:#2fd39b"></i>Photons</li>
+          <li><i style="background:#5aa2ff"></i>Muon</li>
+          <li><i style="background:#a08cff"></i>Missing energy</li>
+        </ul>
+        <button class="replay" id="replay" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>New collision</button>
+      </div>
+      <figcaption>Illustrative event, transverse view. Missing energy balances what the detector sees.</figcaption>
     </figure>
   </div>
 </section>
