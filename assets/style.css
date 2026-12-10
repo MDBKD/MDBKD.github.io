@@ -206,3 +206,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .links{grid-template-columns:1fr}
   section.block{padding:56px 0}
 }
+
+/* ---------- print: a clean paper version of the page ---------- */
+@media print{
+  @page{margin:16mm}
+  body{background:#fff;color:#000;font-size:10.5pt}
+  .nav,.skip,.cta,.event,.legend,.refs,.btn,.chip,.search,.head a.more,.topic figure,footer .wrap span:last-child{display:none!important}
+  .hero{padding:0 0 10pt}
+  .hero .wrap,.split,.cv,.contact,.soft,.picks{display:block}
+  h1{font-size:26pt}
+  section.block{padding:12pt 0;border-top:1px solid #ccc;break-inside:avoid-page}
+  .topic{display:block;margin-bottom:10pt}
+  .pick,.contact,.soft,.sup{border:0;box-shadow:none;background:none;padding:0;margin:0 0 8pt;color:#000}
+  .soft h3,.soft b{color:#000}.soft .nums{display:none}
+  a{color:#000;text-decoration:none}
+  .pub a.t::after,.pick::after{content:""}
+}
